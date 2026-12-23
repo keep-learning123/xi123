@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>元宵灯市</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ===================== 基础与变量 ===================== */
+:root{
+  --night:#0b1026;
+  --night-2:#141a38;
+  --lantern-red:#e63b2e;
+  --lantern-red-deep:#a81f18;
+  --gold:#f5c66b;
+  --gold-light:#ffe9b0;
+  --cream:#fff7e8;
+  --ink:#2b1d12;
+  --ok:#3fae6a;
+  --bad:#d94a3d;
+  --card-bg:rgba(20,18,38,.82);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+  color:var(--cream);
+  background:var(--night);
+  overflow-x:hidden;
+  min-height:100vh;
+}
+/* 整页背景：水乡灯河夜景 */
+.bg-stage{
+  position:fixed;inset:0;z-index:-2;
+  background:url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K95UbMDqKo2HTDxLwubcWK6dnFb") center/cover no-repeat;
+}
+.bg-stage::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(8,10,28,.72) 0%,rgba(10,12,32,.55) 45%,rgba(8,10,26,.86) 100%);
+}
+/* 漂浮光点 / 孔明灯 */
+.spark{position:fixed;bottom:-40px;border-radius:50%;z-index:-1;opacity:.7;
+  background:radial-gradient(circle,rgba(255,196,107,.95) 0%,rgba(230,59,46,.35) 55%,transparent 75%);
+  animation:floatUp linear infinite;}
+@keyframes floatUp{
+  0%{transform:translateY(0) translateX(0) scale(1);opacity:0;}
+  10%{opacity:.8;}
+  90%{opacity:.5;}
+  100%{transform:translateY(-110vh) translateX(40px) scale(.6);opacity:0;}
+}
+/* ===================== 视图路由 ===================== */
+.view{display:none;min-height:100vh;padding:32px 20px;}
+.view.active{display:block;animation:fadeIn .45s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.wrap{max-width:1080px;margin:0 auto;}
+
+/* ===================== 通用组件 ===================== */
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-family:inherit;
+  font-size:17px;font-weight:700;letter-spacing:.12em;color:var(--ink);
+  padding:14px 38px;border-radius:999px;
+  background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 100%);
+  box-shadow:0 8px 24px rgba(245,198,107,.35),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(245,198,107,.45),inset 0 1px 0 rgba(255,255,255,.6);}
+.btn.ghost{background:transparent;color:var(--gold-light);border:1px solid var(--gold);box-shadow:none;}
+.btn.ghost:hover{background:rgba(245,198,107,.12);}
+.label{font-size:13px;color:var(--gold);letter-spacing:.25em;}
+
+/* ===================== 开场视图 ===================== */
+.home-layout{
+  display:grid;grid-template-columns:1.35fr .85fr;gap:32px;align-items:center;
+  width:100%;
+}
+.home-card{
+  background:var(--card-bg);border:1px solid rgba(245,198,107,.28);
+  border-radius:24px;padding:40px 38px;backdrop-filter:blur(10px);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.home-title{
+  font-family:"Noto Serif SC",serif;font-weight:900;
+  font-size:clamp(30px,4.5vw,44px);line-height:1.25;color:var(--cream);
+  text-shadow:0 4px 18px rgba(230,59,46,.45);
+}
+.home-title .red{color:var(--gold-light);}
+.home-sub{margin-top:14px;font-size:15px;line-height:1.9;color:rgba(255,247,232,.82);}
+.home-side{display:flex;flex-direction:column;align-items:center;gap:18px;}
+.girl-frame{position:relative;width:min(300px,72vw);}
+.girl-frame img{
+  width:100%;display:block;
+  filter:drop-shadow(0 12px 28px rgba(0,0,0,.45)) drop-shadow(0 0 26px rgba(245,198,107,.30));
+}
+.bubble{
+  position:relative;background:rgba(255,247,232,.95);color:var(--ink);
+  border-radius:16px;padding:14px 18px;font-size:14px;line-height:1.8;max-width:280px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+.bubble::before{
+  content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+  border:8px solid transparent;border-bottom-color:rgba(255,247,232,.95);border-top:0;
+}
+
+/* ===================== 答题视图 ===================== */
+.quiz-top{
+  display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
+  margin-bottom:22px;
+}
+.quiz-meta{display:flex;gap:10px;flex-wrap:wrap;}
+.pill{
+  background:rgba(255,255,255,.1);border:1px solid rgba(245,198,107,.3);
+  border-radius:999px;padding:8px 16px;font-size:14px;color:var(--cream);
+}
+.pill b{color:var(--gold-light);}
+/* 进度小灯笼 */
+.lantern-track{display:flex;gap:8px;flex-wrap:wrap;}
+.mini-lantern{
+  width:22px;height:28px;border-radius:10px 10px 12px 12px;
+  background:linear-gradient(180deg,#5a2030,#3a1420);border:1px solid rgba(245,198,107,.35);
+  position:relative;transition:all .3s ease;
+}
+.mini-lantern::before,.mini-lantern::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:10px;height:3px;background:var(--gold);}
+.mini-lantern::before{top:-3px;}
+.mini-lantern::after{bottom:-3px;}
+.mini-lantern.win{background:radial-gradient(circle at 50% 35%,#ffb45e,#e63b2e 70%);box-shadow:0 0 12px rgba(245,160,80,.8);}
+.mini-lantern.lose{background:#3a3040;border-color:rgba(217,74,61,.5);}
+
+.quiz-layout{display:grid;grid-template-columns:.7fr 1.6fr;gap:26px;align-items:start;}
+.quiz-side{display:flex;flex-direction:column;align-items:center;gap:16px;}
+.quiz-side .girl-frame{width:min(200px,60vw);}
+.side-bubble{max-width:220px;font-size:13px;text-align:center;}
+
+/* 灯谜主卡（灯笼造型） */
+.lantern-card{
+  position:relative;background:var(--card-bg);
+  border:1px solid rgba(245,198,107,.3);border-radius:26px;
+  padding:44px 34px 34px;backdrop-filter:blur(10px);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.lantern-card::before{
+  content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  width:70px;height:10px;border-radius:6px;background:linear-gradient(180deg,var(--gold-light),var(--gold));
+}
+.lantern-card::after{
+  content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:3px;height:34px;background:var(--gold);
+  box-shadow:0 34px 0 -1px var(--lantern-red-deep);
+}
+.cat-tag{
+  display:inline-block;font-size:12px;letter-spacing:.2em;color:var(--ink);
+  background:var(--gold);border-radius:999px;padding:5px 14px;margin-bottom:18px;
+}
+.question{
+  font-family:"Noto Serif SC",serif;font-size:clamp(20px,2.6vw,26px);
+  line-height:1.8;color:var(--cream);font-weight:700;
+}
+.question .hint{display:block;margin-top:10px;font-size:14px;color:var(--gold-light);font-family:"Noto Sans SC",sans-serif;}
+.options{margin-top:30px;display:flex;flex-direction:column;gap:14px;}
+.option{
+  font-family:inherit;font-size:16px;text-align:left;cursor:pointer;
+  color:var(--cream);background:rgba(255,255,255,.08);
+  border:1px solid rgba(245,198,107,.3);border-radius:16px;padding:16px 20px;
+  display:flex;gap:14px;align-items:center;transition:all .15s ease;
+}
+.option .key{
+  flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(245,198,107,.18);color:var(--gold-light);font-weight:700;font-size:14px;
+}
+.option:hover:not(:disabled){border-color:var(--gold);background:rgba(245,198,107,.12);transform:translateX(4px);}
+.option:disabled{cursor:default;}
+.option.correct{border-color:var(--ok);background:rgba(63,174,106,.18);}
+.option.correct .key{background:var(--ok);color:#fff;}
+.option.wrong{border-color:var(--bad);background:rgba(217,74,61,.18);}
+.option.wrong .key{background:var(--bad);color:#fff;}
+.option.dim{opacity:.45;}
+.feedback{margin-top:22px;min-height:26px;font-size:15px;line-height:1.8;}
+.feedback.ok{color:#8fe6b0;}
+.feedback.bad{color:#ffb3a8;}
+.note-line{margin-top:8px;font-size:13px;color:var(--gold-light);line-height:1.7;opacity:.92;}
+.review-item .note{margin-top:8px;font-size:13px;color:rgba(255,233,176,.85);line-height:1.7;}
+.quiz-actions{margin-top:18px;display:flex;justify-content:flex-end;gap:14px;}
+
+/* ===================== 结算视图 ===================== */
+.result-layout{display:grid;grid-template-columns:.8fr 1.4fr;gap:30px;align-items:start;}
+.result-card{background:var(--card-bg);border:1px solid rgba(245,198,107,.3);border-radius:26px;padding:36px;backdrop-filter:blur(10px);}
+.score-num{font-family:"Noto Serif SC",serif;font-size:56px;font-weight:900;color:var(--gold-light);line-height:1;}
+.score-num small{font-size:18px;color:rgba(255,247,232,.7);}
+.rank{margin-top:12px;font-size:22px;font-weight:700;color:var(--cream);}
+.rank-note{margin-top:10px;font-size:14px;color:rgba(255,247,232,.75);line-height:1.8;}
+.stat-row{margin-top:22px;display:flex;gap:14px;flex-wrap:wrap;}
+.stat{flex:1;min-width:110px;background:rgba(255,255,255,.07);border-radius:16px;padding:16px;text-align:center;}
+.stat b{display:block;font-size:24px;color:var(--gold-light);}
+.stat span{font-size:13px;color:rgba(255,247,232,.7);}
+.review{margin-top:26px;}
+.review h3{font-family:"Noto Serif SC",serif;font-size:18px;color:var(--gold-light);margin-bottom:14px;letter-spacing:.1em;}
+.review-item{background:rgba(255,255,255,.06);border-radius:14px;padding:16px 18px;margin-bottom:12px;line-height:1.8;}
+.review-item .q{font-size:15px;color:var(--cream);}
+.review-item .a{font-size:14px;margin-top:6px;}
+.review-item .a .your{color:#ffb3a8;}
+.review-item .a .right{color:#8fe6b0;}
+.empty-note{font-size:14px;color:#8fe6b0;line-height:1.8;}
+.result-actions{margin-top:26px;display:flex;gap:14px;flex-wrap:wrap;}
+
+/* ===================== 音乐开关 ===================== */
+.music-btn{
+  position:fixed;top:18px;right:18px;z-index:50;
+  width:44px;height:44px;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(245,198,107,.5);
+  background:rgba(20,18,38,.7);color:var(--gold-light);
+  font-size:20px;display:grid;place-items:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);transition:all .2s ease;
+}
+.music-btn:hover{transform:scale(1.08);background:rgba(245,198,107,.18);}
+.music-btn.muted{color:rgba(255,247,232,.4);border-color:rgba(255,247,232,.25);}
+.music-btn .music-icon{animation:musicSpin 3s linear infinite;}
+.music-btn.muted .music-icon{animation:none;}
+@keyframes musicSpin{0%{transform:rotate(0);}100%{transform:rotate(360deg);}}
+
+/* ===================== 特效：雾气 / 花瓣 / 礼花 ===================== */
+/* 雾气流动 */
+.mist{position:fixed;inset:-20% -10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 80%,rgba(255,180,120,.10),transparent 55%),
+             radial-gradient(ellipse at 70% 70%,rgba(160,120,255,.10),transparent 55%);
+  animation:mistMove 16s ease-in-out infinite alternate;}
+@keyframes mistMove{from{transform:translateX(-3%) translateY(0);}to{transform:translateX(3%) translateY(-2%);}}
+
+/* 飘落花瓣 / 金箔 */
+.petal{position:fixed;top:-30px;z-index:1;pointer-events:none;border-radius:60% 40% 60% 40%;
+  animation:petalFall linear infinite;}
+@keyframes petalFall{
+  0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0;}
+  10%{opacity:.85;}
+  100%{transform:translateY(108vh) translateX(60px) rotate(340deg);opacity:0;}
+}
+
+/* 礼花粒子 */
+.burst-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:26px;}
+.burst-particle{position:absolute;left:50%;top:38%;width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle,#ffe9b0,#f5c66b 60%,transparent 75%);
+  animation:burst .9s ease-out forwards;}
+@keyframes burst{
+  0%{transform:translate(0,0) scale(1);opacity:1;}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0;}
+}
+
+/* 灯笼卡片摇曳 + 光晕呼吸 */
+.lantern-card{animation:sway 4.5s ease-in-out infinite;}
+@keyframes sway{
+  0%,100%{transform:rotate(-.6deg);}
+  50%{transform:rotate(.6deg);}
+}
+.lantern-card{animation:sway 4.5s ease-in-out infinite, glowPulse 3s ease-in-out infinite;}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 24px rgba(230,59,46,.18);}
+  50%{box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 46px rgba(245,198,107,.32);}
+}
+
+/* 标题流光 */
+.home-title{background:linear-gradient(90deg,#fff7e8 20%,#f5c66b 40%,#ffe9b0 55%,#fff7e8 75%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shine 5s linear infinite;}
+@keyframes shine{0%{background-position:0% 0;}100%{background-position:200% 0;}}
+
+/* 顶部小灯笼依次入场 */
+.mini-lantern{animation:lanternIn .4s ease forwards;}
+@keyframes lanternIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+
+/* 升空孔明灯 */
+.sky-lantern{position:fixed;bottom:-60px;z-index:-1;border-radius:8px 8px 10px 10px;
+  background:radial-gradient(circle at 50% 35%,#ffd98a,#e63b2e 75%);
+  box-shadow:0 0 18px rgba(245,160,80,.7);animation:lanternRise linear infinite;}
+.sky-lantern::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:8px;height:3px;background:var(--gold);}
+@keyframes lanternRise{
+  0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0;}
+  10%{opacity:.9;}
+  100%{transform:translateY(-112vh) translateX(-30px) rotate(4deg);opacity:0;}
+}
+
+/* 结算金箔 / 彩带雨 */
+.confetti{position:fixed;top:-20px;z-index:2;pointer-events:none;border-radius:3px;animation:confettiFall linear forwards;}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1;}
+  100%{transform:translateY(108vh) rotate(360deg);opacity:.85;}
+}
+
+/* 卡片入场上浮 */
+.home-card,.result-card{animation:cardIn .6s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* 人物立绘轻轻浮动 */
+.girl-frame{animation:floaty 5s ease-in-out infinite;}
+@keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+/* 弹窗弹入 */
+.modal-mask.active .modal{animation:modalIn .35s ease;}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.94);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+/* 礼花红色粒子 */
+.burst-particle.red{background:radial-gradient(circle,#ff9a8a,#d94a3d 60%,transparent 75%);}
+
+/* ===================== 玩法说明弹窗 ===================== */
+.modal-mask{position:fixed;inset:0;z-index:60;background:rgba(6,8,22,.62);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px;}
+.modal-mask.active{display:grid;}
+.modal{background:var(--card-bg);border:1px solid rgba(245,198,107,.3);border-radius:22px;padding:30px 28px;max-width:440px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5);}
+.modal h3{font-family:"Noto Serif SC",serif;color:var(--gold-light);font-size:20px;margin-bottom:16px;letter-spacing:.1em;}
+.modal ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.modal li{font-size:14px;line-height:1.8;color:rgba(255,247,232,.88);padding-left:22px;position:relative;}
+.modal li::before{content:"✦";position:absolute;left:0;color:var(--gold);font-size:12px;}
+.modal-actions{margin-top:22px;text-align:right;}
+
+/* 顶部操作小按钮 */
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.btn.sm{padding:9px 18px;font-size:14px;letter-spacing:.06em;}
+
+/* ===================== 响应式 ===================== */
+@media (max-width:860px){
+  .home-layout,.quiz-layout,.result-layout{grid-template-columns:1fr;}
+  .home-side{order:-1;}
+  .girl-frame{width:min(220px,60vw);}
+  .lantern-card{padding:36px 22px 28px;}
+  .view{padding:22px 14px;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-stage"></div>
+<!-- 背景音乐（循环） -->
+<audio id="bgm" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WV9EbbnXeoWqeixlkz1coZKbnJc" loop preload="auto"></audio>
+<!-- 点击 / 操作音效 -->
+<audio id="sfx" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UWcFbsTeuoo6Ibxv1FUcd3gTnkh" preload="auto" playsinline></audio>
+<!-- 音乐开关 -->
+<button class="music-btn" id="btn-music" title="声音已开启，点击静音" aria-label="声音开关">
+  <span class="music-icon">♪</span>
+</button>
+<!-- 特效层：花瓣 / 礼花粒子由 JS 生成 -->
+<div class="mist"></div>
+
+<!-- ===================== 视图：开场 ===================== -->
+<section class="view active" id="home">
+  <div class="wrap home-layout">
+    <div class="home-card">
+      <h1 class="home-title" style="margin-top:10px;">元宵灯市<br><span class="red">边走边猜</span></h1>
+      <p class="home-sub">
+        灯一盏盏亮起，跟着提灯姑娘，答几道节日、诗文与典故的小题。
+      </p>
+      <div class="home-actions" style="margin-top:26px;display:flex;gap:14px;flex-wrap:wrap;">
+        <button class="btn" id="btn-start">开始</button>
+        <button class="btn ghost" id="btn-help">玩法说明</button>
+      </div>
+    </div>
+
+    <div class="home-side">
+      <div class="girl-frame">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GemYbfddoohOXkxglOvcYRkFnEc" alt="持灯古装少女">
+      </div>
+      <div class="bubble">灯都亮好了，走吧，我们一题一题慢慢看。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 视图：答题 ===================== -->
+<section class="view" id="quiz">
+  <div class="wrap">
+    <div class="quiz-top">
+      <div class="quiz-meta">
+        <div class="pill">第 <b id="q-index">1</b> / <b id="q-total">10</b> 题</div>
+        <div class="pill">当前得分 <b id="q-score">0</b></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost sm" id="btn-quiz-restart">重新开始</button>
+        <button class="btn ghost sm" id="btn-quiz-home">首页</button>
+      </div>
+      <div class="lantern-track" id="lantern-track"></div>
+    </div>
+
+    <div class="quiz-layout">
+      <div class="quiz-side">
+        <div class="girl-frame">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GemYbfddoohOXkxglOvcYRkFnEc" alt="持灯古装少女">
+        </div>
+        <div class="bubble side-bubble" id="side-bubble">慢慢想，灯谜藏在谜面里呢。</div>
+      </div>
+
+      <div class="lantern-card">
+        <span class="cat-tag" id="q-cat">字谜</span>
+        <div class="question" id="q-question"></div>
+        <div class="options" id="q-options"></div>
+        <div class="feedback" id="q-feedback"></div>
+        <div class="quiz-actions">
+          <button class="btn" id="btn-next" style="display:none;">下一盏灯</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 视图：结算 ===================== -->
+<section class="view" id="result">
+  <div class="wrap result-layout">
+    <div class="result-card">
+      <div class="label">灯市答卷</div>
+      <div class="score-num" id="r-score">0<small> 分</small></div>
+      <div class="rank" id="r-rank"></div>
+      <div class="rank-note" id="r-note"></div>
+      <div class="stat-row">
+        <div class="stat"><b id="r-right">0</b><span>猜对</span></div>
+        <div class="stat"><b id="r-wrong">0</b><span>猜错</span></div>
+        <div class="stat"><b id="r-total">10</b><span>总题数</span></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn" id="btn-retry">重新开始</button>
+        <button class="btn ghost" id="btn-back-home">返回首页</button>
+      </div>
+    </div>
+
+    <div class="result-card review">
+      <h3>错题回顾</h3>
+      <div id="r-review"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 玩法说明弹窗 ===================== -->
+<div class="modal-mask" id="help-modal">
+  <div class="modal">
+    <h3>玩法说明</h3>
+    <ul>
+      <li>共 10 道传统文化小题，每题从三个选项中选出一个正确答案。</li>
+      <li>答对加 10 分；答错会公布正确答案，并附上一句知识讲解。</li>
+      <li>答完可查看得分、称号与错题回顾，错题同样会附上讲解。</li>
+      <li>右上角 ♪ 是总声音开关，一点即可同时关掉或打开背景音乐与点击音效。</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn sm" id="btn-close-help">知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 题库 ===================== */
+const PUZZLES = [
+  {cat:"传统节日", q:"正月十五元宵节，除了赏灯、猜灯谜，家家户户还会吃哪种食物，寓意团团圆圆？", hint:"单项选择", answer:"元宵（汤圆）", options:["元宵（汤圆）","月饼","茱萸"]},
+  {cat:"古诗文", q:"“海上生明月，天涯共此时”是哪位诗人望月怀人的千古名句？", hint:"单项选择", answer:"张九龄", options:["张九龄","李白","苏轼"]},
+  {cat:"传统美德", q:"成语“一诺千金”主要赞扬的是哪种可贵品质？", hint:"单项选择", answer:"诚实守信", options:["诚实守信","勤俭节约","勇敢无畏"]},
+  {cat:"二十四节气", q:"在二十四节气中，标志着春天开始、万物复苏的是哪一个？", hint:"单项选择", answer:"立春", options:["立春","春分","雨水"]},
+  {cat:"传统节日", q:"“遥知兄弟登高处，遍插茱萸少一人”描写的是哪一个传统节日？", hint:"单项选择", answer:"重阳节", options:["重阳节","端午节","中秋节"]},
+  {cat:"历史典故", q:"“凿壁偷光”讲述的是古人勤奋苦读、刻苦求学的故事，主人公是谁？", hint:"单项选择", answer:"匡衡", options:["匡衡","车胤","孙敬"]},
+  {cat:"经典名句", q:"“温故而知新，可以为师矣”出自哪一部儒家经典？", hint:"单项选择", answer:"《论语》", options:["《论语》","《孟子》","《道德经》"]},
+  {cat:"传统艺术", q:"被誉为“国剧”、位列中国国粹的戏曲剧种是哪一个？", hint:"单项选择", answer:"京剧", options:["京剧","越剧","昆曲"]},
+  {cat:"文化常识", q:"古代读书人所说的“文房四宝”指的是哪四样文具？", hint:"单项选择", answer:"笔、墨、纸、砚", options:["笔、墨、纸、砚","琴、棋、书、画","梅、兰、竹、菊"]},
+  {cat:"传统节日", q:"端午节挂艾草、赛龙舟、吃粽子，主要是为了纪念哪一位爱国古人？", hint:"单项选择", answer:"屈原", options:["屈原","伍子胥","岳飞"]}
+];
+
+/* 每题的教育讲解，判题后与错题回顾中展示 */
+const PUZZLE_NOTES = [
+  "正月十五吃元宵（汤圆），取“团团圆圆”之意；赏月是中秋习俗，插茱萸则是重阳习俗。",
+  "这句出自张九龄《望月怀远》，借明月寄托对远方亲人的思念，意境开阔而情意真挚。",
+  "“一诺千金”形容说话算数、信守承诺。诚信是立身之本，也是中华民族代代相传的美德。",
+  "立春是二十四节气之首，标志春季开始；此后天气渐暖、草木萌发，一年农事由此展开。",
+  "重阳节有登高、插茱萸、饮菊花酒等习俗，寄托着敬老思亲、祈愿长寿的美好情感。",
+  "匡衡家贫，凿穿墙壁借邻家灯光读书。条件艰苦仍勤学不辍，启示我们珍惜时光、刻苦向学。",
+  "这句话出自《论语·为政》，意思是温习已学知识，能获得新的理解，复习本身也是学习。",
+  "京剧融合唱、念、做、打，角色分生旦净丑，是中国影响最大、最具代表性的戏曲剧种。",
+  "笔、墨、纸、砚合称文房四宝，是古人书写、绘画和传承文化的重要工具。",
+  "端午纪念爱国诗人屈原，赛龙舟、吃粽子传承的是家国情怀与对正直爱国精神的崇敬。"
+];
+
+/* ===================== 状态 ===================== */
+const state = {
+  index:0, score:0,
+  locked:false,
+  right:0, wrong:0,
+  records:[] // {q, cat, answer, your, ok}
+};
+
+/* ===================== 工具 ===================== */
+const $ = id => document.getElementById(id);
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(id).classList.add("active");
+}
+const BUBBLES = {
+  idle:["慢慢想，灯谜藏在谜面里呢。","提示：留意谜面里的比喻和动作。","不着急，灯市长着呢。"],
+  win:["答对啦！这盏花灯为你点亮～","好厉害，又猜中一则！","慧眼如炬，这题难不倒你。"],
+  lose:["差一点点，记住这个谜底啦。","无妨，下一盏灯继续加油。","谜底揭晓，下次一定猜中！"]
+};
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+/* 答对礼花：金色粒子向四周迸发 */
+function burst(){
+  const card = document.querySelector(".lantern-card");
+  let layer = card.querySelector(".burst-layer");
+  if(!layer){
+    layer = document.createElement("div");
+    layer.className = "burst-layer";
+    card.appendChild(layer);
+  }
+  layer.innerHTML = "";
+  const n = 22;
+  for(let i=0;i<n;i++){
+    const p = document.createElement("div");
+    p.className = "burst-particle" + (i % 2 === 0 ? " red" : "");
+    const ang = (Math.PI*2*i)/n + Math.random()*0.4;
+    const dist = 70 + Math.random()*80;
+    p.style.setProperty("--dx", Math.cos(ang)*dist + "px");
+    p.style.setProperty("--dy", Math.sin(ang)*dist + "px");
+    layer.appendChild(p);
+  }
+  setTimeout(()=>{ layer.innerHTML = ""; }, 900);
+}
+
+/* ===================== 声音总开关 + 背景音乐 + 点击音效 ===================== */
+const bgm = $("bgm");
+const sfx = $("sfx");
+const btnMusic = $("btn-music");
+let soundOn = true;        // 总开关：一处控制背景音乐与点击音效
+let bgmStarted = false;
+
+sfx.volume = 0.9;
+sfx.load(); // 进入页面即预加载，避免首次点击时还没缓冲好
+
+function applySoundState(){
+  bgm.muted = !soundOn;
+  sfx.muted = !soundOn;
+  btnMusic.classList.toggle("muted", !soundOn);
+  btnMusic.title = soundOn ? "声音已开启，点击静音" : "声音已静音，点击开启";
+  btnMusic.setAttribute("aria-label", btnMusic.title);
+}
+applySoundState();
+
+function startBgm(){
+  if(bgmStarted || !soundOn) return;
+  bgm.volume = 0.5;
+  bgm.play().then(()=>{ bgmStarted = true; }).catch(()=>{});
+}
+
+btnMusic.addEventListener("click", ()=>{
+  soundOn = !soundOn;
+  applySoundState();
+  if(soundOn){
+    if(bgmStarted) bgm.play().catch(()=>{});
+    else startBgm();
+  }
+});
+
+function playSfx(){
+  if(!soundOn) return;     // 总开关关闭时，点击音效也一起静音
+  try {
+    if (sfx.readyState < 2) sfx.load();
+    sfx.currentTime = 0;
+  } catch(e){}
+  sfx.volume = 0.9;
+  const p = sfx.play();
+  if (p && p.catch) p.catch(()=>{});
+}
+/* 首次交互即解锁音频，规避浏览器自动播放策略拦掉首响 */
+function unlockAudio(){
+  try { sfx.load(); } catch(e){}
+  window.removeEventListener("pointerdown", unlockAudio);
+  window.removeEventListener("keydown", unlockAudio);
+}
+window.addEventListener("pointerdown", unlockAudio);
+window.addEventListener("keydown", unlockAudio);
+
+/* ===================== 开场 ===================== */
+$("btn-start").addEventListener("click", ()=>{
+  playSfx();
+  startBgm();
+  startQuiz();
+});
+
+/* ===================== 答题流程 ===================== */
+function startQuiz(){
+  state.index = 0; state.score = 0; state.right = 0; state.wrong = 0;
+  state.records = []; state.locked = false;
+  $("q-total").textContent = PUZZLES.length;
+  buildTrack();
+  showView("quiz");
+  renderQuestion();
+}
+
+function buildTrack(){
+  const track = $("lantern-track");
+  track.innerHTML = "";
+  PUZZLES.forEach((_,i)=>{
+    const d = document.createElement("div");
+    d.className = "mini-lantern"; d.id = "ml-" + i;
+    track.appendChild(d);
+  });
+}
+
+function renderQuestion(){
+  const p = PUZZLES[state.index];
+  state.locked = false;
+  $("q-index").textContent = state.index + 1;
+  $("q-score").textContent = state.score;
+  $("q-cat").textContent = p.cat;
+  $("q-question").innerHTML = p.q + `<span class="hint">${p.hint}</span>`;
+  $("q-feedback").textContent = "";
+  $("q-feedback").className = "feedback";
+  $("btn-next").style.display = "none";
+  $("side-bubble").textContent = pick(BUBBLES.idle);
+
+  const box = $("q-options");
+  box.innerHTML = "";
+  shuffle(p.options).forEach((opt, i)=>{
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="key">${"ABC"[i]}</span><span>${opt}</span>`;
+    btn.addEventListener("click", ()=>judge(btn, opt, p));
+    box.appendChild(btn);
+  });
+}
+
+function judge(btn, opt, p){
+  if(state.locked) return;
+  state.locked = true;
+  playSfx();
+  const ok = opt === p.answer;
+  const note = PUZZLE_NOTES[state.index];
+  const btns = [...document.querySelectorAll(".option")];
+  btns.forEach(b=>{
+    b.disabled = true;
+    const txt = b.querySelector("span:last-child").textContent;
+    if(txt === p.answer) b.classList.add("correct");
+    else if(b === btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+
+  if(ok){
+    state.right++; state.score += 10;
+    $("q-feedback").className = "feedback ok";
+    $("q-feedback").innerHTML = `✔ 回答正确！答案是「${p.answer}」，加 10 分。<div class="note-line">💡 ${note}</div>`;
+    $("side-bubble").textContent = pick(BUBBLES.win);
+    $("ml-"+state.index).classList.add("win");
+    burst();
+  }else{
+    state.wrong++;
+    $("q-feedback").className = "feedback bad";
+    $("q-feedback").innerHTML = `✘ 正确答案是「${p.answer}」。<div class="note-line">💡 ${note}</div>`;
+    $("side-bubble").textContent = pick(BUBBLES.lose);
+    $("ml-"+state.index).classList.add("lose");
+  }
+  state.records.push({q:p.q, cat:p.cat, answer:p.answer, your:opt, ok, note});
+  $("q-score").textContent = state.score;
+  $("btn-next").textContent = state.index === PUZZLES.length - 1 ? "查看答卷" : "下一题";
+  $("btn-next").style.display = "inline-block";
+}
+
+$("btn-next").addEventListener("click", ()=>{
+  playSfx();
+  if(state.index < PUZZLES.length - 1){
+    state.index++;
+    renderQuestion();
+  }else{
+    showResult();
+  }
+});
+
+/* ===================== 结算 ===================== */
+function showResult(){
+  const total = PUZZLES.length;
+  let rank, note;
+  if(state.score >= 90){ rank = "灯谜状元"; note = "才思敏捷，十猜九中，灯市上最亮的那颗星就是你！"; }
+  else if(state.score >= 70){ rank = "灯谜榜眼"; note = "功底扎实，差几题便可问鼎状元，再接再厉。"; }
+  else if(state.score >= 60){ rank = "灯谜探花"; note = "顺利通关，已有不错的积累，回去再品一品错题。"; }
+  else { rank = "灯市新人"; note = "初次逛灯市难免生疏，把错题弄懂，下次定会大有进步。"; }
+
+  $("r-score").innerHTML = state.score + `<small> 分</small>`;
+  $("r-rank").textContent = `称号：${rank}`;
+  $("r-note").textContent = note;
+  $("r-right").textContent = state.right;
+  $("r-wrong").textContent = state.wrong;
+  $("r-total").textContent = total;
+
+  const wrongs = state.records.filter(r=>!r.ok);
+  const review = $("r-review");
+  if(wrongs.length === 0){
+    review.innerHTML = `<div class="empty-note">🎉 全部答对，没有错题！今晚的河灯都为你亮着。</div>`;
+  }else{
+    review.innerHTML = "";
+    wrongs.forEach(r=>{
+      const div = document.createElement("div");
+      div.className = "review-item";
+      div.innerHTML = `<div class="q">【${r.cat}】${r.q}</div>
+        <div class="a"><span class="your">你的答案：${r.your}</span>　·　<span class="right">正确答案：${r.answer}</span></div>
+        <div class="note">💡 ${r.note}</div>`;
+      review.appendChild(div);
+    });
+  }
+  launchConfetti();
+  showView("result");
+}
+
+/* 结算金箔 / 彩带雨 */
+function launchConfetti(){
+  document.querySelectorAll(".confetti").forEach(e=>e.remove());
+  const colors = ["#f5c66b","#ffe9b0","#e63b2e","#ffb7c5","#ff9a6b"];
+  const n = 40;
+  for(let i=0;i<n;i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+    const size = 6 + Math.random()*8;
+    c.style.width = size+"px";
+    c.style.height = (size*0.6)+"px";
+    c.style.left = Math.random()*100+"vw";
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (2.5 + Math.random()*2.5)+"s";
+    c.style.animationDelay = (Math.random()*0.8)+"s";
+    document.body.appendChild(c);
+  }
+  setTimeout(()=>{ document.querySelectorAll(".confetti").forEach(e=>e.remove()); }, 6000);
+}
+
+$("btn-retry").addEventListener("click", ()=>{ playSfx(); startQuiz(); });
+$("btn-back-home").addEventListener("click", ()=>{
+  playSfx();
+  showView("home");
+});
+
+/* ===================== 玩法说明弹窗 ===================== */
+$("btn-help").addEventListener("click", ()=>{ playSfx(); $("help-modal").classList.add("active"); });
+$("btn-close-help").addEventListener("click", ()=>{ playSfx(); $("help-modal").classList.remove("active"); });
+$("help-modal").addEventListener("click", e=>{
+  if(e.target === $("help-modal")) $("help-modal").classList.remove("active");
+});
+
+/* ===================== 答题页：重开 / 首页 ===================== */
+$("btn-quiz-restart").addEventListener("click", ()=>{ playSfx(); startQuiz(); });
+$("btn-quiz-home").addEventListener("click", ()=>{ playSfx(); showView("home"); });
+
+/* ===================== 背景光点 ===================== */
+(function makeSparks(){
+  const n = 14;
+  for(let i=0;i<n;i++){
+    const s = document.createElement("div");
+    s.className = "spark";
+    const size = 6 + Math.random()*14;
+    s.style.width = size+"px"; s.style.height = size+"px";
+    s.style.left = Math.random()*100+"vw";
+    s.style.animationDuration = (7 + Math.random()*9)+"s";
+    s.style.animationDelay = (Math.random()*8)+"s";
+    document.body.appendChild(s);
+  }
+})();
+
+/* ===================== 飘落花瓣 / 金箔 ===================== */
+(function makePetals(){
+  const colors = ["#f5c66b","#ffb7c5","#ff9a6b","#ffe9b0"];
+  const n = 12;
+  for(let i=0;i<n;i++){
+    const p = document.createElement("div");
+    p.className = "petal";
+    const size = 6 + Math.random()*8;
+    p.style.width = size+"px"; p.style.height = size+"px";
+    p.style.left = Math.random()*100+"vw";
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.opacity = 0.5 + Math.random()*0.4;
+    p.style.animationDuration = (9 + Math.random()*8)+"s";
+    p.style.animationDelay = (Math.random()*10)+"s";
+    document.body.appendChild(p);
+  }
+})();
+
+/* ===================== 升空孔明灯 ===================== */
+(function makeSkyLanterns(){
+  const n = 6;
+  for(let i=0;i<n;i++){
+    const l = document.createElement("div");
+    l.className = "sky-lantern";
+    const size = 14 + Math.random()*12;
+    l.style.width = size+"px";
+    l.style.height = (size*1.3)+"px";
+    l.style.left = Math.random()*100+"vw";
+    l.style.animationDuration = (11 + Math.random()*9)+"s";
+    l.style.animationDelay = (Math.random()*12)+"s";
+    document.body.appendChild(l);
+  }
+})();
+</script>
+</body>
+</html>
